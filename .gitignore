@@ -1,0 +1,37 @@
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# Otros IDEs (por si alguien del equipo los usa)
+.classpath
+.project
+.settings/
+.vscode/
+
+# Maven y Gradle (compilación)
+target/
+build/
+.gradle/
+*.class
+*.jar
+*.war
+*.ear
+!gradle-wrapper.jar
+
+# Logs y archivos temporales
+*.log
+logs/
+.DS_Store
+Thumbs.db
+
+# Variables de entorno y configuraciones locales
+.env
+*.env
+*.key
+*.pem
+src/main/resources/application-local.properties
+src/main/resources/application-local.yml
+src/main/resources/application-secret.properties
