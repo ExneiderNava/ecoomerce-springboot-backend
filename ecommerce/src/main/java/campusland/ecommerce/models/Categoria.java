@@ -1,7 +1,8 @@
 package campusland.ecommerce.models;
 
-
 import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "categoria_producto")
@@ -16,6 +17,10 @@ public class Categoria {
 
     @Column(name = "slug", nullable = false, unique = true, length = 100)
     private String slug;
+
+    // Relación necesaria para el dashboard (OrderService)
+    @OneToMany(mappedBy = "categoria")
+    private List<Producto> productos = new ArrayList<>();
 
     public Categoria() {
     }
@@ -48,5 +53,13 @@ public class Categoria {
 
     public void setSlug(String slug) {
         this.slug = slug;
+    }
+
+    public List<Producto> getProductos() {
+        return productos;
+    }
+
+    public void setProductos(List<Producto> productos) {
+        this.productos = productos;
     }
 }
