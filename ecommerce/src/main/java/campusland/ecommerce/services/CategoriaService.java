@@ -28,8 +28,7 @@ public class CategoriaService {
     private CategoryResponseDTO convertirADTO(Categoria categoria) {
         return new CategoryResponseDTO(
                 categoria.getId(),
-                categoria.getNombre(),
-                categoria.getSlug()
+                categoria.getNombre()
         );
     }
 }
