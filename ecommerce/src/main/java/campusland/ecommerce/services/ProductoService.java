@@ -31,7 +31,7 @@ public class ProductoService {
     }
 
     @Transactional(readOnly = true)
-    public ProductPageResponseDTO getPublicProducts(String q, Long categoryId, String sort, int page, int size){
+    public ProductPageResponseDTO getPublicProducts(String q, Long categoryId, String sort, int page, int size) {
         Pageable pageable = createPageable(page, size, sort);
         Page<Producto> productosPage = productoRepository.findPublicProducts(q, categoryId, pageable);
         List<ProductResponseDTO> items = productosPage.getContent().stream().map(this::mapToResponseDTO).toList();
@@ -41,18 +41,13 @@ public class ProductoService {
                 productosPage.getNumber(),
                 productosPage.getSize(),
                 productosPage.getTotalElements(),
-                productosPage.getTotalPages()
-        );
+                productosPage.getTotalPages());
     }
 
     @Transactional(readOnly = true)
-    public ProductResponseDTO getPublicProductById(Long id){
-        Producto producto = productoRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
-
-        if (!Boolean.TRUE.equals(producto.getActivo())){
-            throw  new ResponseStatusException(HttpStatus.NOT_FOUND, "El producto no esta disponible en la tienda");
-        }
-
+    public ProductResponseDTO getPublicProductById(Long id) {
+        Producto producto = productoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
         return mapToResponseDTO(producto);
     }
 
@@ -67,15 +62,15 @@ public class ProductoService {
                 productosPage.getNumber(),
                 productosPage.getSize(),
                 productosPage.getTotalElements(),
-                productosPage.getTotalPages()
-        );
+                productosPage.getTotalPages());
     }
 
     @Transactional
     public ProductResponseDTO createProduct(ProductRequestDTO request) {
         Long primaryCategoryId = request.categoryIds().get(0);
         Categoria categoria = categoriaRepository.findById(primaryCategoryId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría especificada no existe"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría especificada no existe"));
 
         Producto producto = new Producto();
         mapRequestToEntity(request, producto, categoria);
@@ -91,7 +86,8 @@ public class ProductoService {
 
         Long primaryCategoryId = request.categoryIds().get(0);
         Categoria categoria = categoriaRepository.findById(primaryCategoryId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría especificada no existe"));
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "La categoría especificada no existe"));
 
         mapRequestToEntity(request, producto, categoria);
         Producto actualizado = productoRepository.save(producto);
@@ -105,8 +101,7 @@ public class ProductoService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
         // Soft delete para conservar historial de ventas
-        producto.setActivo(false);
-        productoRepository.save(producto);
+        productoRepository.delete(producto);
     }
 
     private Pageable createPageable(int page, int size, String sort) {
@@ -129,12 +124,12 @@ public class ProductoService {
         producto.setPrecio(request.priceCop());
         producto.setImagen(request.imageUrl());
         producto.setCategoria(categoria);
-        producto.setActivo(request.active() != null ? request.active() : true);
     }
 
     private ProductResponseDTO mapToResponseDTO(Producto producto) {
         String slug = producto.getCategoria().getNombre().toLowerCase().trim().replaceAll("[^a-z0-9]+", "-");
-        CategorySimpleDTO catDTO = new CategorySimpleDTO(producto.getCategoria().getId(), producto.getCategoria().getNombre(), slug);
+        CategorySimpleDTO catDTO = new CategorySimpleDTO(producto.getCategoria().getId(),
+                producto.getCategoria().getNombre(), slug);
 
         return new ProductResponseDTO(
                 producto.getId(),
@@ -142,8 +137,7 @@ public class ProductoService {
                 producto.getDescripcion(),
                 producto.getPrecio(),
                 producto.getImagen(),
-                producto.getActivo(),
-                List.of(catDTO)
-        );
+                true,
+                List.of(catDTO));
     }
 }
