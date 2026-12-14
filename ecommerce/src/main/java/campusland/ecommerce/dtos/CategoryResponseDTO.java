@@ -8,19 +8,15 @@ public class CategoryResponseDTO {
     @Schema(description = "Identificador único de la categoría", example = "1")
     private Long id;
 
-    @Schema(description = "Nombre visible de la categoría", example = "Frutas y Verduras")
+    @Schema(description = "Nombre visible de la categoría", example = "Hogar")
     private String name;
-
-    @Schema(description = "Identificador amigable para URLs (slug)", example = "frutas-y-verduras")
-    private String slug;
 
     public CategoryResponseDTO() {
     }
 
-    public CategoryResponseDTO(Long id, String name, String slug) {
+    public CategoryResponseDTO(Long id, String name) {
         this.id = id;
         this.name = name;
-        this.slug = slug;
     }
 
     public Long getId() {
@@ -37,13 +33,5 @@ public class CategoryResponseDTO {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getSlug() {
-        return slug;
-    }
-
-    public void setSlug(String slug) {
-        this.slug = slug;
     }
 }

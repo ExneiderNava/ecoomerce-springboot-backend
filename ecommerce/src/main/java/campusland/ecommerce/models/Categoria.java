@@ -15,20 +15,15 @@ public class Categoria {
     @Column(name = "nombre", nullable = false, unique = true, length = 100)
     private String nombre;
 
-    @Column(name = "slug", nullable = false, unique = true, length = 100)
-    private String slug;
-
-    // Relación necesaria para el dashboard (OrderService)
     @OneToMany(mappedBy = "categoria")
     private List<Producto> productos = new ArrayList<>();
 
     public Categoria() {
     }
 
-    public Categoria(Long id, String nombre, String slug) {
+    public Categoria(Long id, String nombre) {
         this.id = id;
         this.nombre = nombre;
-        this.slug = slug;
     }
 
     public Long getId() {
@@ -45,14 +40,6 @@ public class Categoria {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
-    }
-
-    public String getSlug() {
-        return slug;
-    }
-
-    public void setSlug(String slug) {
-        this.slug = slug;
     }
 
     public List<Producto> getProductos() {
