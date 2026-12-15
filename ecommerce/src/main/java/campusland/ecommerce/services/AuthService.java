@@ -6,6 +6,7 @@ import campusland.ecommerce.dtos.RegisterRequestDTO;
 import campusland.ecommerce.dtos.UserResponseDTO;
 import campusland.ecommerce.exceptions.BusinessConflictException;
 import campusland.ecommerce.exceptions.ResourceNotFoundException;
+import campusland.ecommerce.exceptions.UnauthorizedException;
 import campusland.ecommerce.models.Usuario;
 import campusland.ecommerce.repositories.UsuarioRepository;
 import campusland.ecommerce.security.JwtService;
@@ -46,10 +47,10 @@ public class AuthService {
     @Transactional(readOnly = true)
     public AuthResponseDTO login(LoginRequestDTO dto) {
         Usuario usuario = usuarioRepository.findByEmail(dto.email())
-                .orElseThrow(() -> new ResourceNotFoundException("Credenciales de acceso inválidas"));
+                .orElseThrow(() -> new UnauthorizedException("Credenciales de acceso invalidas"));
 
         if (!passwordEncoder.matches(dto.password(), usuario.getPassword())) {
-            throw new ResourceNotFoundException("Credenciales de acceso inválidas");
+            throw new UnauthorizedException("Credenciales de acceso invalidas");
         }
 
         String token = jwtService.generateToken(usuario);

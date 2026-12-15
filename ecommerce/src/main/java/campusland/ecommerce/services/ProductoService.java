@@ -4,6 +4,7 @@ import campusland.ecommerce.dtos.CategorySimpleDTO;
 import campusland.ecommerce.dtos.ProductPageResponseDTO;
 import campusland.ecommerce.dtos.ProductRequestDTO;
 import campusland.ecommerce.dtos.ProductResponseDTO;
+import campusland.ecommerce.exceptions.ResourceNotFoundException;
 import campusland.ecommerce.models.Categoria;
 import campusland.ecommerce.models.Producto;
 import campusland.ecommerce.repositories.CategoriaRepository;
@@ -47,7 +48,7 @@ public class ProductoService {
     @Transactional(readOnly = true)
     public ProductResponseDTO getPublicProductById(Long id) {
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
         return mapToResponseDTO(producto);
     }
 
@@ -82,7 +83,7 @@ public class ProductoService {
     @Transactional
     public ProductResponseDTO updateProduct(Long id, ProductRequestDTO request) {
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
 
         Long primaryCategoryId = request.categoryIds().get(0);
         Categoria categoria = categoriaRepository.findById(primaryCategoryId)
@@ -98,7 +99,7 @@ public class ProductoService {
     @Transactional
     public void deleteProduct(Long id) {
         Producto producto = productoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
 
         // Soft delete para conservar historial de ventas
         productoRepository.delete(producto);

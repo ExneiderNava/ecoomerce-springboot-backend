@@ -1,6 +1,8 @@
 package campusland.ecommerce.services;
 
 import campusland.ecommerce.dtos.*;
+import campusland.ecommerce.exceptions.BusinessConflictException;
+import campusland.ecommerce.exceptions.ResourceNotFoundException;
 import campusland.ecommerce.models.*;
 import campusland.ecommerce.repositories.*;
 import org.springframework.data.domain.Page;
@@ -75,15 +77,10 @@ public class OrderService {
         // 3. Procesar líneas, verificar stock y congelar precios
         for (OrderItemRequestDTO itemReq : request.items()) {
             Producto producto = productoRepository.findById(itemReq.productId())
-                    .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.CONFLICT, "Producto ID " + itemReq.productId() + " no existe"
-                    ));
+                    .orElseThrow(() -> new BusinessConflictException("El producto no existe"));
 
             if (producto.getCantidad() < itemReq.quantity()) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Stock insuficiente para '" + producto.getNombre() + "'. Disponibles: " + producto.getCantidad()
-                );
+                throw new BusinessConflictException("Stock insuficiente");
             }
 
             // Descontar inventario
@@ -124,9 +121,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public OrderResponseDTO getOrderById(Long id) {
         Pedido pedido = pedidoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Venta ID " + id + " no encontrada"
-                ));
+                .orElseThrow(() -> new ResourceNotFoundException("Orden no encontrada"));
         return mapToResponseDTO(pedido, pedido.getCliente().getNombres() + " " + pedido.getCliente().getApellidos());
     }
 
