@@ -21,6 +21,11 @@ public record ProductRequestDTO(
         @Schema(description = "Precio del producto COP")
         BigDecimal priceCop,
 
+        @NotNull(message = "La cantidad en stock es obligatoria")
+        @Min(value = 0, message = "Prohibido el negativo")
+        @Schema(description = "Cantidad disponible en inventario")
+        Integer Stock,
+
         @Schema(description = "Url de la imagen del producto")
         String imageUrl,
 

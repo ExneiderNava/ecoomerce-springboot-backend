@@ -123,6 +123,7 @@ public class ProductoService {
         producto.setNombre(request.name());
         producto.setDescripcion(request.description());
         producto.setPrecio(request.priceCop());
+        producto.setCantidad(request.Stock());
         producto.setImagen(request.imageUrl());
         producto.setCategoria(categoria);
     }
@@ -137,6 +138,7 @@ public class ProductoService {
                 producto.getNombre(),
                 producto.getDescripcion(),
                 producto.getPrecio(),
+                producto.getCantidad(),
                 producto.getImagen(),
                 true,
                 List.of(catDTO));

@@ -20,6 +20,9 @@ public record ProductResponseDTO(
         @Schema(description = "Precio en COP")
         BigDecimal priceCop,
 
+        @Schema(description = "Cantidad disponible en inventario")
+        Integer stock,
+
         @Schema(description = "Url de la imagen")
         String imageUrl,
 

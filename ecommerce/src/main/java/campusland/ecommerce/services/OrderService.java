@@ -56,20 +56,32 @@ public class OrderService {
             return idempotencyCache.get(idempotencyKey);
         }
 
-        // 1. Obtener o crear Cliente
-        String customerName = (request.customerName() != null && !request.customerName().isBlank())
-                ? request.customerName() : "Cliente Visitante";
-
-        Cliente cliente = clienteRepository.findByEmail("visitante@ecomarket.com")
+        // 1. Obtener o crear Cliente por email único
+        String emailNormalizado = request.email().trim().toLowerCase();
+        Cliente cliente = clienteRepository.findByEmail(emailNormalizado)
+                .map(existing -> {
+                    existing.setNombres(request.nombres().trim());
+                    existing.setApellidos(request.apellidos().trim());
+                    if (request.phone() != null && !request.phone().isBlank()) {
+                        existing.setPhone(request.phone().trim());
+                    }
+                    return clienteRepository.save(existing);
+                })
                 .orElseGet(() -> clienteRepository.save(
-                        new Cliente("Visitante", "General", "visitante@ecomarket.com", "0000000000")
+                        new Cliente(
+                                request.nombres().trim(),
+                                request.apellidos().trim(),
+                                emailNormalizado,
+                                (request.phone() != null && !request.phone().isBlank()) ? request.phone().trim() : null
+                        )
                 ));
 
         // 2. Construir el Pedido
         Pedido pedido = new Pedido();
         pedido.setCliente(cliente);
         pedido.setStatus(OrderStatus.paid);
-        pedido.setMetodoPago("Credit Card / Digital");
+        pedido.setMetodoPago((request.metodoPago() != null && !request.metodoPago().isBlank())
+        ? request.metodoPago().trim(): "Credit Card / Digital");
         pedido.setPago(true);
 
         BigDecimal acumuladoTotal = BigDecimal.ZERO;
@@ -98,6 +110,8 @@ public class OrderService {
 
         pedido.setTotal(acumuladoTotal);
         Pedido pedidoGuardado = pedidoRepository.save(pedido);
+
+        String customerName = cliente.getNombres() + " " + cliente.getApellidos();
 
         OrderResponseDTO response = mapToResponseDTO(pedidoGuardado, customerName);
 

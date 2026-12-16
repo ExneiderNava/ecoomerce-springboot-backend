@@ -41,6 +41,7 @@ public class SecurityConfig {
                         // Rutas Públicas (Registro, Login, Catálogo, Swagger UI)
                         .requestMatchers("/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/categories/**", "/api/v1/products/**").permitAll()
+                        .requestMatchers(HttpMethod.POST,"/api/v1/orders").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         // Rutas Administrativas y cualquier otra solicitud requieren autenticación JWT
                         .requestMatchers("/api/v1/admin/**").authenticated()
