@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -53,13 +54,9 @@ public class AuthController {
             @ApiResponse(responseCode = "200", description = "Perfil obtenido exitosamente"),
             @ApiResponse(responseCode = "401", description = "Sesión no válida o token ausente/expirado")
     })
-    public ResponseEntity<UserResponseDTO> me(@RequestHeader(value = "Authorization", required = false) String authHeader) {
-
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-
-        return ResponseEntity.ok(new UserResponseDTO(1L, "Usuario Demo", "admin@ecomarket.com", "ADMIN"));
+    public ResponseEntity<UserResponseDTO> me(Authentication authentication) {
+        UserResponseDTO profile = authService.getProfile(authentication.getName());
+        return ResponseEntity.ok(profile);
     }
 
     @PostMapping("/logout")
